@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/ecotrack/static/css/main.cd8bd5af.css",
+    "main.js": "/ecotrack/static/js/main.fb2a8dec.js",
+    "static/js/453.ac7b6255.chunk.js": "/ecotrack/static/js/453.ac7b6255.chunk.js",
+    "index.html": "/ecotrack/index.html",
+    "main.cd8bd5af.css.map": "/ecotrack/static/css/main.cd8bd5af.css.map",
+    "main.fb2a8dec.js.map": "/ecotrack/static/js/main.fb2a8dec.js.map",
+    "453.ac7b6255.chunk.js.map": "/ecotrack/static/js/453.ac7b6255.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.cd8bd5af.css",
+    "static/js/main.fb2a8dec.js"
+  ]
+}

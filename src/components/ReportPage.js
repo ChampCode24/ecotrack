@@ -288,7 +288,17 @@ function ReportPage({ darkMode }) {
         )}
       </div>
 
-      <button onClick={handleDownload} disabled={pdfLoading} className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"><Download className="w-5 h-5" />{pdfLoading ? "Generating PDF..." : "Download Report"}</button>
+      <button 
+        onClick={handleDownload} 
+        // 👇 UPDATED CONDITION:
+        // Disable if loading PDF OR if there is no footprint (0) to report
+        disabled={pdfLoading || totalEmission === 0} 
+        className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <Download className="w-5 h-5" />
+        {/* Change text based on state */}
+        {pdfLoading ? "Generating PDF..." : totalEmission === 0 ? "No Data to Download" : "Download Report"}
+      </button>
     </div>
   );
 }

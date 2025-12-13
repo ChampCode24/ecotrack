@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/ecotrack/static/css/main.87eb0405.css",
-    "main.js": "/ecotrack/static/js/main.16dc6d42.js",
+    "main.css": "/ecotrack/static/css/main.390aa6d1.css",
+    "main.js": "/ecotrack/static/js/main.a12209bc.js",
     "static/js/453.ac7b6255.chunk.js": "/ecotrack/static/js/453.ac7b6255.chunk.js",
     "index.html": "/ecotrack/index.html",
-    "main.87eb0405.css.map": "/ecotrack/static/css/main.87eb0405.css.map",
-    "main.16dc6d42.js.map": "/ecotrack/static/js/main.16dc6d42.js.map",
+    "main.390aa6d1.css.map": "/ecotrack/static/css/main.390aa6d1.css.map",
+    "main.a12209bc.js.map": "/ecotrack/static/js/main.a12209bc.js.map",
     "453.ac7b6255.chunk.js.map": "/ecotrack/static/js/453.ac7b6255.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.87eb0405.css",
-    "static/js/main.16dc6d42.js"
+    "static/css/main.390aa6d1.css",
+    "static/js/main.a12209bc.js"
   ]
 }

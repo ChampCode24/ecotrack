@@ -17,6 +17,11 @@ function LogPage({ darkMode }) {
     quantity: ''
   });
 
+  // Helper to check if a category is one of the "OTHER" types
+  const isOtherCategory = (val) => {
+    return ['OTHER_FOOD', 'OTHER_TRANSPORT', 'OTHER_ENERGY', 'OTHER_WATER'].includes(val);
+  };
+
   const fetchLogs = async () => {
     const user = getCurrentUser();
     if (user?.id) {
@@ -28,6 +33,46 @@ function LogPage({ darkMode }) {
   };
 
   useEffect(() => { fetchLogs(); }, []);
+
+  // CONFIGURATION: Specific Keys and Correct Units
+  const categories = [
+    { 
+        id: 'FOOD', 
+        name: 'Food', 
+        icon: Utensils, 
+        color: 'green', 
+        unit: 'kg', 
+        otherKey: 'OTHER_FOOD', 
+        fallbackOptions: ['BEEF', 'CHICKEN', 'RICE', 'OTHER_FOOD'] 
+    },
+    { 
+        id: 'TRANSPORT', 
+        name: 'Transport', 
+        icon: Car, 
+        color: 'blue', 
+        unit: 'km', 
+        otherKey: 'OTHER_TRANSPORT', 
+        fallbackOptions: ['CAR_PETROL', 'BUS', 'OTHER_TRANSPORT'] 
+    },
+    { 
+        id: 'ENERGY', 
+        name: 'Energy', 
+        icon: Zap, 
+        color: 'yellow', 
+        unit: 'kWh', 
+        otherKey: 'OTHER_ENERGY', 
+        fallbackOptions: ['ELECTRICITY', 'OTHER_ENERGY'] 
+    },
+    { 
+        id: 'WATER', 
+        name: 'Water', 
+        icon: Droplet, 
+        color: 'cyan', 
+        unit: 'minutes', // 👈 Input is Minutes (Backend converts to Liters)
+        otherKey: 'OTHER_WATER', 
+        fallbackOptions: ['SHOWER', 'TAP', 'OTHER_WATER'] 
+    }
+  ];
 
   const handleCategorySelect = async (category) => {
     if (selectedCategory === category.id) { 
@@ -42,9 +87,10 @@ function LogPage({ darkMode }) {
 
     try {
       const options = await getSubCategories(category.id); 
-      setSubCategoryOptions([...options, 'OTHER']); 
+      // Append the specific OTHER key for this category
+      setSubCategoryOptions([...options, category.otherKey]); 
     } catch (error) {
-      setSubCategoryOptions([...category.fallbackOptions, 'OTHER']);
+      setSubCategoryOptions([...category.fallbackOptions]);
     } finally {
       setLoadingOptions(false);
     }
@@ -70,26 +116,24 @@ function LogPage({ darkMode }) {
     }
   };
 
-  const categories = [
-    { id: 'FOOD', name: 'Food', icon: Utensils, color: 'green', unit: 'kg', fallbackOptions: ['BEEF', 'CHICKEN', 'RICE', 'OTHER'] },
-    { id: 'TRANSPORT', name: 'Transport', icon: Car, color: 'blue', unit: 'km', fallbackOptions: ['CAR_PETROL', 'BUS', 'OTHER'] },
-    { id: 'ENERGY', name: 'Energy', icon: Zap, color: 'yellow', unit: 'kWh', fallbackOptions: ['ELECTRICITY', 'OTHER'] },
-    { id: 'WATER', name: 'Water', icon: Droplet, color: 'cyan', unit: 'liters', fallbackOptions: ['TAP', 'OTHER'] }
-  ];
-
   const handleSubmitLog = async (category) => {
     const user = getCurrentUser();
     if (!user?.id) return alert("Please login first!");
     
     if (!formData.subCategory || !formData.quantity) return alert("Please fill details");
-    if (formData.subCategory === 'OTHER' && !formData.customItem) return alert("Please specify the item");
+    
+    // Check against the specific OTHER key for this category
+    if (formData.subCategory === category.otherKey && !formData.customItem) {
+        return alert("Please specify the item");
+    }
 
     setLoadingSubmit(true);
 
     const payload = {
       category: category.id,       
       subCategory: formData.subCategory, 
-      customItem: formData.subCategory === 'OTHER' ? formData.customItem : "",              
+      // Only send customItem if subCategory matches the specific OTHER key
+      customItem: formData.subCategory === category.otherKey ? formData.customItem : "",              
       quantity: parseFloat(formData.quantity), 
       unit: category.unit          
     };
@@ -111,6 +155,7 @@ function LogPage({ darkMode }) {
     <div className={`p-6 pb-24 ${darkMode ? 'bg-gray-900' : ''}`}>
       <h1 className={`text-2xl font-bold mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>Log Your Footprint</h1>
 
+      {/* THE GRID */}
       <div className="grid grid-cols-2 gap-4 mb-8">
         {categories.map((category) => {
           const Icon = category.icon;
@@ -124,17 +169,10 @@ function LogPage({ darkMode }) {
           };
 
           const iconBgClasses = { 
-              green: 'bg-green-100', 
-              blue: 'bg-blue-100', 
-              yellow: 'bg-yellow-100', 
-              cyan: 'bg-cyan-100' 
+              green: 'bg-green-100', blue: 'bg-blue-100', yellow: 'bg-yellow-100', cyan: 'bg-cyan-100' 
           };
-
           const iconColorClasses = { 
-              green: 'text-green-600', 
-              blue: 'text-blue-600', 
-              yellow: 'text-yellow-600', 
-              cyan: 'text-cyan-600' 
+              green: 'text-green-600', blue: 'text-blue-600', yellow: 'text-yellow-600', cyan: 'text-cyan-600' 
           };
 
           return (
@@ -142,7 +180,6 @@ function LogPage({ darkMode }) {
               key={category.id}
               className={`rounded-3xl p-4 transition-all duration-300 ease-in-out ${colorClasses[category.color]} ${isSelected ? 'shadow-lg scale-100 z-10' : 'shadow-sm'}`}
             >
-              {/* CARD HEADER */}
               <div 
                 onClick={() => handleCategorySelect(category)}
                 className="flex flex-col items-center justify-center cursor-pointer min-h-[100px]"
@@ -157,7 +194,6 @@ function LogPage({ darkMode }) {
 
               {isSelected && (
                 <div className="mt-3 animate-fade-in pt-3 border-t border-gray-200/50">
-                    {/* Dropdown */}
                     {loadingOptions ? (
                       <p className="text-xs text-center text-gray-500 py-2">Loading...</p>
                     ) : (
@@ -171,8 +207,8 @@ function LogPage({ darkMode }) {
                       </select>
                     )}
 
-                    {/* Custom Item Input */}
-                    {formData.subCategory === 'OTHER' && (
+                    {/* Check against the specific OTHER key for this category */}
+                    {formData.subCategory === category.otherKey && (
                       <input 
                         type="text" 
                         placeholder="Item name" 
@@ -182,7 +218,6 @@ function LogPage({ darkMode }) {
                       />
                     )}
 
-                    {/* Quantity Input */}
                     <div className="relative mb-3">
                       <input 
                         type="number" 
@@ -194,7 +229,6 @@ function LogPage({ darkMode }) {
                       <span className="absolute right-2 top-2 text-xs text-gray-400 font-bold">{category.unit}</span>
                     </div>
 
-                    {/* Submit Button */}
                     <button 
                       onClick={(e) => {
                         e.stopPropagation(); 
@@ -216,10 +250,13 @@ function LogPage({ darkMode }) {
       <h2 className={`text-lg font-semibold mb-4 ${darkMode ? 'text-white' : 'text-gray-800'}`}>Recent Logs</h2>
       <div className="space-y-3">
           {recentLogs.map((log, idx) => {
-            let LogIcon = Utensils; // Default
+            let LogIcon = Utensils;
             if (log.category === 'TRANSPORT') LogIcon = Car;
             if (log.category === 'ENERGY') LogIcon = Zap;
             if (log.category === 'WATER') LogIcon = Droplet;
+
+            // Check if this log is using any of the OTHER_XYZ keys
+            const isOther = isOtherCategory(log.subCategory);
 
             return (
               <div key={idx} className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4 flex items-center justify-between shadow-sm`}>
@@ -229,8 +266,10 @@ function LogPage({ darkMode }) {
                   </div>
                   <div>
                     <p className={`font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>
-                      {log.subCategory === 'OTHER' ? log.customItem : log.subCategory}
+                      {/* Show custom item if it's an OTHER category, otherwise normal subCategory */}
+                      {isOther ? log.customItem : log.subCategory}
                     </p>
+                    {/* 👇 Display unit directly from DB (e.g. "liters" for calculated volume) */}
                     <p className="text-xs text-gray-500">{log.quantity} {log.unit}</p>
                   </div>
                 </div>

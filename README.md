@@ -29,7 +29,7 @@ Backend: Java Spring Boot (REST API).
 
 Connectivity: Ngrok (Secure tunneling for local development).
 
-📦 Installation & Setup
+Installation & Setup
 
 1. Prerequisites
    Node.js installed.
@@ -68,7 +68,7 @@ Example:
 
 JavaScript
 
-const BASE_URL = "https://your-ngrok-url.ngrok-free.dev/carbon-footprint-service/api/v1"; 4. Run the Application
+const BASE_URL = "https://your-ngrok-url.ngrok-free.dev/carbon-footprint-service/api/v1"; Run the Application
 Bash
 
 npm start

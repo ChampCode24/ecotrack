@@ -18,35 +18,79 @@ import {
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Title);
 
+// 👇 ROBUST RENDER FUNCTION (With Units & Urgency)
 const renderContent = (data) => {
   if (!data) return <li>No information available.</li>;
   if (typeof data === 'string') return <li>{data}</li>;
+
+  const renderItem = (item, key) => {
+      // 1. Identify fields (handles different API key names)
+      const title = item.title || item.action || item.recommendation || item.name;
+      const savings = item.estimatedSavingsPerWeek || item.savings;
+      const impact = item.estimatedImpact || item.impact;
+      const urgency = item.urgency; 
+
+      // 2. Determine Urgency Color
+      let badgeColor = 'bg-gray-100 text-gray-600';
+      if (urgency === 'HIGH') badgeColor = 'bg-red-100 text-red-700';
+      if (urgency === 'MEDIUM') badgeColor = 'bg-yellow-100 text-yellow-700';
+      if (urgency === 'LOW') badgeColor = 'bg-green-100 text-green-700';
+
+      // 3. Render Card
+      if (title || savings !== undefined || impact !== undefined) {
+         return (
+           <li key={key} className="mb-3 border-b border-gray-100 last:border-0 pb-2">
+             <div className="flex items-start justify-between gap-2 mb-1">
+                {title && <span className="font-semibold text-green-700">{title}</span>}
+                
+                {/* Urgency Badge */}
+                {urgency && (
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeColor}`}>
+                    {urgency}
+                  </span>
+                )}
+             </div>
+             
+             {/* Potential Savings with Unit */}
+             {(savings !== undefined && savings !== null) && (
+               <span className="text-xs text-gray-500 block">
+                 Potential Savings: <strong>{savings} kg CO₂e</strong>
+               </span>
+             )}
+
+             {/* Estimated Impact with Unit */}
+             {(impact !== undefined && impact !== null) && (
+               <span className="text-xs text-gray-500 block">
+                 Estimated Impact: <strong>{impact} kg CO₂e</strong>
+               </span>
+             )}
+           </li>
+         );
+      }
+      // Fallback for unknown objects
+      return <li key={key} className="text-sm text-gray-600">{JSON.stringify(item).replace(/["{}]/g, ' ')}</li>;
+  };
+
+  // Case 1: Array of items
   if (Array.isArray(data)) {
     if (data.length === 0) return <li>No data.</li>;
     return data.map((item, i) => {
-      if (typeof item === 'object' && item !== null) {
-        if (item.title) {
-           return (
-             <li key={i} className="mb-2">
-               <span className="font-semibold text-green-700">{item.title}</span>
-               {item.estimatedSavingsPerWeek && (
-                 <span className="text-xs text-gray-500 block">
-                   Potential Savings: {item.estimatedSavingsPerWeek}
-                 </span>
-               )}
-             </li>
-           );
-        }
-        return <li key={i}>{JSON.stringify(item)}</li>;
-      }
-      return <li key={i}>{item}</li>;
+      if (typeof item === 'object' && item !== null) return renderItem(item, i);
+      return <li key={i} className="mb-1">{item}</li>;
     });
   }
+
+  // Case 2: Single Object
   if (typeof data === 'object') {
+     const title = data.title || data.action;
+     const impact = data.estimatedImpact;
+     if (title || impact !== undefined) return renderItem(data, 0);
+
     return Object.entries(data).map(([k, v], i) => (
-      <li key={i}><strong>{k}:</strong> {String(v)}</li>
+      <li key={i} className="text-sm"><strong>{k}:</strong> {String(v)}</li>
     ));
   }
+
   return <li>{String(data)}</li>;
 };
 
@@ -214,7 +258,7 @@ function ReportPage({ darkMode }) {
                  <span>💡 AI Recommendations</span>
                  <span>{activeLeafyTab === 'rec' ? '−' : '+'}</span>
                </button>
-               {activeLeafyTab === 'rec' && <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{renderContent(reportData?.recommendations)}</ul>}
+               {activeLeafyTab === 'rec' && <ul className="list-disc pl-5">{renderContent(reportData?.recommendations)}</ul>}
              </div>
 
              <div className="bg-white/60 p-4 rounded-xl">
@@ -225,7 +269,7 @@ function ReportPage({ darkMode }) {
                  <span>📊 Weekly Insights</span>
                  <span>{activeLeafyTab === 'insight' ? '−' : '+'}</span>
                </button>
-               {activeLeafyTab === 'insight' && <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{renderContent(reportData?.weeklyInsightsAsJson)}</ul>}
+               {activeLeafyTab === 'insight' && <ul className="list-disc pl-5">{renderContent(reportData?.weeklyInsightsAsJson)}</ul>}
              </div>
 
              <div className="bg-white/60 p-4 rounded-xl">
@@ -236,7 +280,7 @@ function ReportPage({ darkMode }) {
                  <span>🎯 Next Best Action</span>
                  <span>{activeLeafyTab === 'action' ? '−' : '+'}</span>
                </button>
-               {activeLeafyTab === 'action' && <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{renderContent(reportData?.nextBestActions)}</ul>}
+               {activeLeafyTab === 'action' && <ul className="list-disc pl-5">{renderContent(reportData?.nextBestActions)}</ul>}
              </div>
 
              <button onClick={() => setShowLeafy(false)} className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 flex items-center justify-center gap-1">Hide Insights <ChevronUp className="w-3 h-3" /></button>
